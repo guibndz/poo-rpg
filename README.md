@@ -1,0 +1,54 @@
+# RPG — Projeto de POO
+
+## O que foi feito
+
+Projeto em TypeScript organizado em MVC (`src/model`, `src/controller`, `src/view`).
+
+### Entrega 1
+
+- **Classificação / associação** — `Personagem` possui uma lista de `Item` (agregação); `Registro` armazena os personagens cadastrados.
+- **Herança** — `Personagem` é a superclasse (nome, nível, vida); `Guerreiro` (força) e `Mago` (mana) são especializações via `extends` / `super`.
+- **MVC** — `PersonagemView` não instancia Model: pede as instâncias ao `PersonagemController`, que cria os objetos e os guarda.
+
+### Entrega 2
+
+- **Sobrescrita** — `imprimir()` é definido em `Personagem` e redefinido em `Guerreiro` e `Mago` mantendo a assinatura, reaproveitando a lógica da superclasse com `super.imprimir()`. Nesta entrega o `atacar()` também era sobrescrito; na entrega 3 ele virou método abstrato. A View percorre a lista de personagens e chama `atacar()` e `imprimir()` sem saber a subclasse (polimorfismo).
+- **Sobrecarga** — o construtor de `Item` aceita com ou sem `quantidade` (quando ausente, assume 1) e `PersonagemController.getNovoItem()` tem as duas assinaturas correspondentes; `Registro.buscar()` aceita `string` (nome) ou `number` (nível), usando união de tipos e `typeof`.
+- **Injeção de Dependência** — nas três formas vistas em aula:
+  - *dependência explícita*: `PersonagemController` e `PersonagemView` recebem o que usam pelo construtor;
+  - *inversão de dependência*: o armazenamento é usado pelas abstrações `IRegistro` e `IArmazem`, implementadas por `Registro` e `Armazem`;
+  - *inversão de controle*: `Recursos` reúne as duas dependências em uma única classe, que é injetada no controller.
+
+### Entrega 3
+
+- **Classe abstrata** — `Personagem` é `abstract`: serve só de modelo para `Guerreiro` e `Mago` e não pode ser instanciada (no RPG não existe "personagem genérico"). `atacar()` é um método abstrato, sem corpo, que as duas subclasses são obrigadas a implementar; se uma delas não implementar, o projeto nem compila.
+- **Enum** — nas duas formas vistas em aula:
+  - `TipoItem` (`Arma = 1`, `Defesa = 2`, `Consumivel = 3`), com valores atribuídos, substitui a string livre do tipo de `Item`, então só são aceitos esses três valores. É usado pela chave (`TipoItem.Arma`) e pelo valor (`TipoItem[1]` devolve `"Arma"`), inclusive para mostrar as opções de tipo e recusar um número inválido no menu;
+  - `OpcaoMenu`, sem valores atribuídos (usa a posição, começando do zero: `Sair` é 0), nomeia as opções do menu no `switch` da View.
+- **Testes unitários** — Jest com `ts-jest`, com os testes em `src/tests`:
+  - `Item.test.ts`: sobrecarga do construtor (quantidade padrão 1) e acesso ao enum pela chave e pelo valor;
+  - `Personagem.test.ts`: `atacar()` implementado em `Guerreiro` e `Mago`, e a agregação de itens;
+  - `Registro.test.ts`: `buscar()` por nome, por nível e sem resultado;
+  - `PersonagemController.test.ts`: o controller recebe um `Registro` e um `Armazem` criados pelo próprio teste (injeção de dependência), e o teste confere neles o que foi salvo.
+- **Interatividade pelo terminal** — o jogo é controlado por um menu (`PersonagemView.iniciar()`), com leitura do teclado pela biblioteca `readline-sync`: cadastrar guerreiro ou mago, adicionar item a um personagem, guardar item no armazém, listar, ver ataques e buscar por nome ou nível. A leitura fica toda na View, que continua falando só com o controller. Entradas inválidas são perguntadas de novo (número que não é número, tipo de item fora do enum). Ao deixar a quantidade em branco, é usada a versão do `getNovoItem()` sem quantidade (sobrecarga).
+
+O `index.ts` instancia as dependências, monta a cadeia (`Recursos` → controller → view), carrega alguns personagens e itens iniciais e abre o menu. Todas as classes têm atributos `private`, construtor e getters/setters.
+
+## Como executar
+
+```bash
+npm install     # instala as dependências
+npm run dev     # compila e abre o menu do jogo (precisa ser rodado num terminal)
+npm test        # roda os testes (ou: npx jest)
+```
+
+## Por que foi feito
+
+A atividade avalia a aplicação dos conceitos de POO vistos em aula. O RPG foi escolhido como tema por ter entidades simples e claras (personagens, classes de personagem e itens) que permitem exercitar cada conceito e crescer de forma natural nas próximas etapas.
+
+## Próximos passos
+
+Seguir os demais critérios da avaliação, conforme forem vistos em aula:
+
+- Exceções personalizadas com `try-catch`.
+- Tipos genéricos e persistência com ordenação no `Registro`.
