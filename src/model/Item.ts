@@ -1,4 +1,5 @@
 import { TipoItem } from "./TipoItem";
+import ValorInvalidoError from "./ValorInvalidoError";
 
 export default class Item{
     private nome: string;
@@ -18,6 +19,10 @@ export default class Item{
         if (quantidade === undefined){
             this.quantidade = 1;
         } else {
+            // Excecao: nao existe item com quantidade zero ou negativa
+            if (quantidade <= 0){
+                throw new ValorInvalidoError("a quantidade", quantidade);
+            }
             this.quantidade = quantidade;
         }
     }
@@ -47,6 +52,9 @@ export default class Item{
         return this.quantidade;
     }
     public setQuantidade(quantidade: number):void{
+        if (quantidade <= 0){
+            throw new ValorInvalidoError("a quantidade", quantidade);
+        }
         this.quantidade = quantidade;
     }
 

@@ -32,15 +32,33 @@ Projeto em TypeScript organizado em MVC (`src/model`, `src/controller`, `src/vie
   - `PersonagemController.test.ts`: o controller recebe um `Registro` e um `Armazem` criados pelo próprio teste (injeção de dependência), e o teste confere neles o que foi salvo.
 - **Interatividade pelo terminal** — o jogo é controlado por um menu (`PersonagemView.iniciar()`), com leitura do teclado pela biblioteca `readline-sync`: cadastrar guerreiro ou mago, adicionar item a um personagem, guardar item no armazém, listar, ver ataques e buscar por nome ou nível. A leitura fica toda na View, que continua falando só com o controller. Entradas inválidas são perguntadas de novo (número que não é número, tipo de item fora do enum). Ao deixar a quantidade em branco, é usada a versão do `getNovoItem()` sem quantidade (sobrecarga).
 
+### Entrega 4
+
+- **Exceções personalizadas com `try-catch`** — duas classes que estendem `Error` e montam a mensagem no construtor com `super(...)`:
+  - `ValorInvalidoError`: lançada pelo Model quando um valor não pode ser aceito. O construtor de `Personagem` recusa nível ou vida menor ou igual a zero (e `setNivel()` também), e `Item` recusa quantidade menor ou igual a zero (no construtor e em `setQuantidade()`). Assim o objeto nunca chega a existir com um valor inválido;
+  - `PersonagemNaoEncontradoError`: lançada por `PersonagemController.getPersonagem(nome)` quando o nome não está no registro. A busca (`buscarPorNome`) continua devolvendo lista vazia, porque procurar e não achar é normal; já quem pede *um* personagem específico precisa dele para continuar.
+  - As classes só sinalizam o erro (`throw`); quem trata é a View, que chamou o método. Em cadastrar guerreiro/mago, adicionar item e guardar item no armazém, a chamada fica num `try` e o `catch` mostra `error.message` ao jogador, sem salvar nada e sem derrubar o menu.
+  - `Excecoes.test.ts` confere que cada exceção é lançada com a mensagem certa, que o valor antigo é mantido quando o setter recusa, e que o `try/catch` captura a exceção personalizada.
+
 O `index.ts` instancia as dependências, monta a cadeia (`Recursos` → controller → view), carrega alguns personagens e itens iniciais e abre o menu. Todas as classes têm atributos `private`, construtor e getters/setters.
 
 ## Como executar
 
+Pré-requisitos: [Git](https://git-scm.com/) e [Node.js](https://nodejs.org/) 20 ou mais recente (o npm já vem junto com o Node).
+
 ```bash
-npm install     # instala as dependências
+git clone https://github.com/guibndz/poo-rpg.git
+cd poo-rpg
+npm install     # instala as dependências (cria a pasta node_modules)
+npm test        # roda os testes, para conferir que está tudo certo
 npm run dev     # compila e abre o menu do jogo (precisa ser rodado num terminal)
-npm test        # roda os testes (ou: npx jest)
 ```
+
+Observações:
+
+- Compile sempre pelo `npm run dev` (ou `npm run build`), e não pelo `tsc` instalado globalmente: o projeto usa o TypeScript 6 que o `npm install` coloca na `node_modules`, porque o `ts-jest` ainda não aceita o TypeScript 7.
+- A pasta `dist/` não vai para o GitHub; ela é criada na hora em que o projeto é compilado. Depois de compilar uma vez, `npm start` abre o menu sem compilar de novo.
+- O `npm install` pode mostrar um aviso `install-scripts` sobre o pacote `unrs-resolver`. Ele pode ser ignorado, porque não impede os testes de rodar.
 
 ## Por que foi feito
 
@@ -50,5 +68,4 @@ A atividade avalia a aplicação dos conceitos de POO vistos em aula. O RPG foi 
 
 Seguir os demais critérios da avaliação, conforme forem vistos em aula:
 
-- Exceções personalizadas com `try-catch`.
 - Tipos genéricos e persistência com ordenação no `Registro`.

@@ -4,6 +4,7 @@ import Guerreiro from "../model/Guerreiro";
 import Mago from "../model/Mago";
 import Item from "../model/Item";
 import { TipoItem } from "../model/TipoItem";
+import PersonagemNaoEncontradoError from "../model/PersonagemNaoEncontradoError";
 
 // Faz a comunicacao entre a View e o Model
 export default class PersonagemController{
@@ -54,6 +55,16 @@ export default class PersonagemController{
 
     public buscarPorNivel(nivel: number):Personagem[]{
         return this.recursos.getRegistro().buscar(nivel);
+    }
+
+    // Excecao: quem pede um personagem especifico precisa dele para continuar,
+    // entao, se ele nao existir, o controller sinaliza o erro em vez de devolver vazio
+    public getPersonagem(nome: string):Personagem{
+        let encontrados = this.recursos.getRegistro().buscar(nome);
+        if (encontrados.length === 0){
+            throw new PersonagemNaoEncontradoError(nome);
+        }
+        return encontrados[0];
     }
 
 }

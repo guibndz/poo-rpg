@@ -98,8 +98,14 @@ export default class PersonagemView{
         let nivel = this.lerNumero("Nivel: ");
         let vida = this.lerNumero("Vida: ");
         let forca = this.lerNumero("Forca: ");
-        this.controller.salvarPersonagem(this.controller.getNovoGuerreiro(nome, nivel, vida, forca));
-        console.log(`Guerreiro ${nome} cadastrado!`);
+        // Captura: se o Model recusar algum valor, o cadastro nao e feito e o
+        // jogador ve o motivo, mas o menu continua funcionando
+        try {
+            this.controller.salvarPersonagem(this.controller.getNovoGuerreiro(nome, nivel, vida, forca));
+            console.log(`Guerreiro ${nome} cadastrado!`);
+        } catch (error: any) {
+            console.log(`Cadastro nao realizado. ${error.message}`);
+        }
     }
 
     private cadastrarMago():void{
@@ -108,28 +114,38 @@ export default class PersonagemView{
         let nivel = this.lerNumero("Nivel: ");
         let vida = this.lerNumero("Vida: ");
         let mana = this.lerNumero("Mana: ");
-        this.controller.salvarPersonagem(this.controller.getNovoMago(nome, nivel, vida, mana));
-        console.log(`Mago ${nome} cadastrado!`);
+        try {
+            this.controller.salvarPersonagem(this.controller.getNovoMago(nome, nivel, vida, mana));
+            console.log(`Mago ${nome} cadastrado!`);
+        } catch (error: any) {
+            console.log(`Cadastro nao realizado. ${error.message}`);
+        }
     }
 
     private adicionarItem():void{
         console.log("\n=== Adicionar item a um personagem ===");
         let nome = teclado.question("Nome do personagem: ");
-        let encontrados = this.controller.buscarPorNome(nome);
-        if (encontrados.length === 0){
-            console.log("Personagem nao encontrado.");
-            return;
+        // Captura: tanto o personagem inexistente (controller) quanto a
+        // quantidade invalida (Model) caem no mesmo catch
+        try {
+            let personagem = this.controller.getPersonagem(nome);
+            let item = this.lerItem();
+            personagem.adicionarItem(item);
+            console.log(`${item.getNome()} adicionado ao inventario de ${nome}!`);
+        } catch (error: any) {
+            console.log(`Item nao adicionado. ${error.message}`);
         }
-        let item = this.lerItem();
-        encontrados[0].adicionarItem(item);
-        console.log(`${item.getNome()} adicionado ao inventario de ${nome}!`);
     }
 
     private guardarItemNoArmazem():void{
         console.log("\n=== Guardar item no armazem ===");
-        let item = this.lerItem();
-        this.controller.salvarItem(item);
-        console.log(`${item.getNome()} guardado no armazem!`);
+        try {
+            let item = this.lerItem();
+            this.controller.salvarItem(item);
+            console.log(`${item.getNome()} guardado no armazem!`);
+        } catch (error: any) {
+            console.log(`Item nao guardado. ${error.message}`);
+        }
     }
 
     private listarPersonagens():void{

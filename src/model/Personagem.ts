@@ -1,4 +1,5 @@
 import Item from "./Item";
+import ValorInvalidoError from "./ValorInvalidoError";
 
 // Superclasse (generalizacao): atributos e comportamentos comuns a todos os personagens.
 // Classe abstrata: serve so de modelo para Guerreiro e Mago, nao pode ser instanciada
@@ -10,6 +11,13 @@ export default abstract class Personagem{
     private itens: Item[] = [];
 
     constructor(nome: string, nivel: number, vida: number){
+        // Excecao: em vez de guardar um valor invalido, a classe avisa quem a criou
+        if (nivel <= 0){
+            throw new ValorInvalidoError("o nivel", nivel);
+        }
+        if (vida <= 0){
+            throw new ValorInvalidoError("a vida", vida);
+        }
         this.nome = nome;
         this.nivel = nivel;
         this.vida = vida;
@@ -26,12 +34,16 @@ export default abstract class Personagem{
         return this.nivel;
     }
     public setNivel(nivel: number):void{
+        if (nivel <= 0){
+            throw new ValorInvalidoError("o nivel", nivel);
+        }
         this.nivel = nivel;
     }
 
     public getVida():number{
         return this.vida;
     }
+    // Sem validacao aqui: durante o jogo a vida pode chegar a zero
     public setVida(vida: number):void{
         this.vida = vida;
     }
