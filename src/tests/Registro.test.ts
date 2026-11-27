@@ -3,9 +3,9 @@ import Guerreiro from "../model/Guerreiro";
 import Mago from "../model/Mago";
 
 let registro = new Registro();
-registro.salvarPersonagem(new Guerreiro("Thorin", 5, 120, 30));
-registro.salvarPersonagem(new Mago("Merlin", 7, 80, 100));
-registro.salvarPersonagem(new Guerreiro("Bran", 5, 90, 12));
+registro.salvar(new Guerreiro("Thorin", 5, 120, 30));
+registro.salvar(new Mago("Merlin", 7, 80, 100));
+registro.salvar(new Guerreiro("Bran", 5, 90, 12));
 
 test("buscar pelo nome encontra o personagem", () => {
     let encontrados = registro.buscar("Merlin");

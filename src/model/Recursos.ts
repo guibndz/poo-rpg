@@ -1,13 +1,15 @@
 import { IRegistro } from "./IRegistro";
-import { IArmazem } from "./IArmazem";
+import { IRepositorio } from "./IRepositorio";
+import Item from "./Item";
 
 // Inversao de controle: reune varias dependencias em uma unica classe,
 // que depois e injetada na classe dependente (o controller).
 export default class Recursos{
     private registro: IRegistro;
-    private armazem: IArmazem;
+    // Interface generica com T = Item: o armazem e um repositorio de itens
+    private armazem: IRepositorio<Item>;
 
-    constructor(registro: IRegistro, armazem: IArmazem){
+    constructor(registro: IRegistro, armazem: IRepositorio<Item>){
         this.registro = registro;
         this.armazem = armazem;
     }
@@ -16,7 +18,7 @@ export default class Recursos{
         return this.registro;
     }
 
-    public getArmazem():IArmazem{
+    public getArmazem():IRepositorio<Item>{
         return this.armazem;
     }
 

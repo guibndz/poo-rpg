@@ -2,7 +2,7 @@ import Guerreiro from "../model/Guerreiro";
 import Mago from "../model/Mago";
 import Item from "../model/Item";
 import Registro from "../model/Registro";
-import Armazem from "../model/Armazem";
+import Repositorio from "../model/Repositorio";
 import Recursos from "../model/Recursos";
 import PersonagemController from "../controller/PersonagemController";
 import { TipoItem } from "../model/TipoItem";
@@ -28,13 +28,13 @@ test("item com quantidade zero lanca ValorInvalidoError", () => {
 });
 
 test("controller lanca PersonagemNaoEncontradoError para nome que nao existe", () => {
-    let controller = new PersonagemController(new Recursos(new Registro(), new Armazem()));
+    let controller = new PersonagemController(new Recursos(new Registro(), new Repositorio<Item>()));
     expect(() => controller.getPersonagem("Gandalf")).toThrow(PersonagemNaoEncontradoError);
     expect(() => controller.getPersonagem("Gandalf")).toThrow("O personagem Gandalf nao foi encontrado.");
 });
 
 test("controller devolve o personagem quando ele existe", () => {
-    let controller = new PersonagemController(new Recursos(new Registro(), new Armazem()));
+    let controller = new PersonagemController(new Recursos(new Registro(), new Repositorio<Item>()));
     controller.salvarPersonagem(controller.getNovoGuerreiro("Thorin", 5, 120, 30));
     expect(controller.getPersonagem("Thorin").getNome()).toBe("Thorin");
 });

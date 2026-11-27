@@ -1,24 +1,18 @@
 import { IRegistro } from "./IRegistro";
 import Personagem from "./Personagem";
+import Repositorio from "./Repositorio";
 
-// Armazena os personagens cadastrados
-export default class Registro implements IRegistro{
-    private personagens: Personagem[] = [];
-
-    public salvarPersonagem(personagem: Personagem):void{
-        this.personagens.push(personagem);
-    }
-
-    public getPersonagens():Personagem[]{
-        return this.personagens;
-    }
+// Armazena os personagens cadastrados.
+// Tipo generico: herda salvar() e listar() de Repositorio com T = Personagem,
+// e acrescenta so o que e proprio de personagem, a busca.
+export default class Registro extends Repositorio<Personagem> implements IRegistro{
 
     // Sobrecarga: a busca aceita o nome (string) ou o nivel (number)
     public buscar(nome: string): Personagem[];
     public buscar(nivel: number): Personagem[];
     public buscar(chave: string | number): Personagem[]{
         let encontrados: Personagem[] = [];
-        for (let personagem of this.personagens){
+        for (let personagem of this.listar()){
             if (typeof chave === "string" && personagem.getNome() === chave){
                 encontrados.push(personagem);
             }

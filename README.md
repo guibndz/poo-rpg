@@ -16,7 +16,7 @@ Projeto em TypeScript organizado em MVC (`src/model`, `src/controller`, `src/vie
 - **Sobrecarga** — o construtor de `Item` aceita com ou sem `quantidade` (quando ausente, assume 1) e `PersonagemController.getNovoItem()` tem as duas assinaturas correspondentes; `Registro.buscar()` aceita `string` (nome) ou `number` (nível), usando união de tipos e `typeof`.
 - **Injeção de Dependência** — nas três formas vistas em aula:
   - *dependência explícita*: `PersonagemController` e `PersonagemView` recebem o que usam pelo construtor;
-  - *inversão de dependência*: o armazenamento é usado pelas abstrações `IRegistro` e `IArmazem`, implementadas por `Registro` e `Armazem`;
+  - *inversão de dependência*: o armazenamento é usado pelas abstrações `IRegistro` e `IArmazem`, implementadas por `Registro` e `Armazem` (na entrega 5, `IArmazem` e `Armazem` deram lugar à interface e à classe genéricas `IRepositorio<Item>` e `Repositorio<Item>`);
   - *inversão de controle*: `Recursos` reúne as duas dependências em uma única classe, que é injetada no controller.
 
 ### Entrega 3
@@ -39,6 +39,15 @@ Projeto em TypeScript organizado em MVC (`src/model`, `src/controller`, `src/vie
   - `PersonagemNaoEncontradoError`: lançada por `PersonagemController.getPersonagem(nome)` quando o nome não está no registro. A busca (`buscarPorNome`) continua devolvendo lista vazia, porque procurar e não achar é normal; já quem pede *um* personagem específico precisa dele para continuar.
   - As classes só sinalizam o erro (`throw`); quem trata é a View, que chamou o método. Em cadastrar guerreiro/mago, adicionar item e guardar item no armazém, a chamada fica num `try` e o `catch` mostra `error.message` ao jogador, sem salvar nada e sem derrubar o menu.
   - `Excecoes.test.ts` confere que cada exceção é lançada com a mensagem certa, que o valor antigo é mantido quando o setter recusa, e que o `try/catch` captura a exceção personalizada.
+
+### Entrega 5
+
+- **Tipos genéricos** — usados onde a aula sugere, no armazenamento (como nas classes DAO). Antes, `Registro` e `Armazem` tinham o mesmo código, trocando só o tipo guardado (`Personagem` e `Item`). Agora esse código é escrito uma única vez:
+  - *interface genérica* `IRepositorio<T>` (`salvar(objeto: T)` e `listar(): T[]`) e *classe genérica* `Repositorio<T> implements IRepositorio<T>`, que guarda um `T[]`. O tipo é escolhido na hora de usar;
+  - o armazém de itens passou a ser a própria classe genérica: `new Repositorio<Item>()`. O `Recursos` depende da abstração `IRepositorio<Item>`, então a inversão de dependência continua;
+  - `Registro extends Repositorio<Personagem>`: herda `salvar()` e `listar()` com `T = Personagem` e acrescenta só a busca por nome ou nível (a sobrecarga continua igual);
+  - *método genérico com restrição*, como o `washCar<T extends Car>` da aula: `PersonagemController.salvarPersonagem<T extends Personagem>(personagem: T): T` aceita apenas `Personagem` e suas subclasses e devolve o mesmo tipo que recebeu. Por isso a View, ao cadastrar, chama `salvarPersonagem<Guerreiro>(...)` e recebe um `Guerreiro`, podendo mostrar a força com `getForca()`. Se o método devolvesse só `Personagem`, essa chamada nem compilaria (`Property 'getForca' does not exist on type 'Personagem'`).
+  - `Genericos.test.ts` usa a mesma classe com tipos diferentes (`Repositorio<Item>` e `Repositorio<Mago>`), confere que o `Registro` herda `salvar`/`listar` (`instanceof Repositorio`) e que `salvarPersonagem<Guerreiro>` devolve o próprio `Guerreiro`.
 
 O `index.ts` instancia as dependências, monta a cadeia (`Recursos` → controller → view), carrega alguns personagens e itens iniciais e abre o menu. Todas as classes têm atributos `private`, construtor e getters/setters.
 
@@ -68,4 +77,4 @@ A atividade avalia a aplicação dos conceitos de POO vistos em aula. O RPG foi 
 
 Seguir os demais critérios da avaliação, conforme forem vistos em aula:
 
-- Tipos genéricos e persistência com ordenação no `Registro`.
+- Persistência com ordenação no `Registro`.

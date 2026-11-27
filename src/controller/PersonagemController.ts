@@ -33,20 +33,25 @@ export default class PersonagemController{
         return new Item(nome, tipo, preco, quantidade);
     }
 
-    public salvarPersonagem(personagem: Personagem):void{
-        this.recursos.getRegistro().salvarPersonagem(personagem);
+    // Metodo generico com restricao (T extends Personagem), como o washCar da aula:
+    // aceita Personagem ou qualquer subclasse e devolve o mesmo tipo que recebeu.
+    // Quem salva um Guerreiro recebe de volta um Guerreiro (que tem getForca()),
+    // e nao apenas um Personagem.
+    public salvarPersonagem<T extends Personagem>(personagem: T):T{
+        this.recursos.getRegistro().salvar(personagem);
+        return personagem;
     }
 
     public listarPersonagens():Personagem[]{
-        return this.recursos.getRegistro().getPersonagens();
+        return this.recursos.getRegistro().listar();
     }
 
     public salvarItem(item: Item):void{
-        this.recursos.getArmazem().salvarItem(item);
+        this.recursos.getArmazem().salvar(item);
     }
 
     public listarItens():Item[]{
-        return this.recursos.getArmazem().getItens();
+        return this.recursos.getArmazem().listar();
     }
 
     public buscarPorNome(nome: string):Personagem[]{

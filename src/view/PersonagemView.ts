@@ -1,6 +1,8 @@
 import teclado from "readline-sync";
 import PersonagemController from "../controller/PersonagemController";
 import Personagem from "../model/Personagem";
+import Guerreiro from "../model/Guerreiro";
+import Mago from "../model/Mago";
 import Item from "../model/Item";
 import { TipoItem } from "../model/TipoItem";
 import { OpcaoMenu } from "./OpcaoMenu";
@@ -101,8 +103,10 @@ export default class PersonagemView{
         // Captura: se o Model recusar algum valor, o cadastro nao e feito e o
         // jogador ve o motivo, mas o menu continua funcionando
         try {
-            this.controller.salvarPersonagem(this.controller.getNovoGuerreiro(nome, nivel, vida, forca));
-            console.log(`Guerreiro ${nome} cadastrado!`);
+            // Generico: salvarPersonagem<Guerreiro> devolve um Guerreiro,
+            // por isso da para chamar getForca(), que Personagem nao tem
+            let guerreiro = this.controller.salvarPersonagem<Guerreiro>(this.controller.getNovoGuerreiro(nome, nivel, vida, forca));
+            console.log(`Guerreiro ${guerreiro.getNome()} cadastrado com ${guerreiro.getForca()} de forca!`);
         } catch (error: any) {
             console.log(`Cadastro nao realizado. ${error.message}`);
         }
@@ -115,8 +119,8 @@ export default class PersonagemView{
         let vida = this.lerNumero("Vida: ");
         let mana = this.lerNumero("Mana: ");
         try {
-            this.controller.salvarPersonagem(this.controller.getNovoMago(nome, nivel, vida, mana));
-            console.log(`Mago ${nome} cadastrado!`);
+            let mago = this.controller.salvarPersonagem<Mago>(this.controller.getNovoMago(nome, nivel, vida, mana));
+            console.log(`Mago ${mago.getNome()} cadastrado com ${mago.getMana()} de mana!`);
         } catch (error: any) {
             console.log(`Cadastro nao realizado. ${error.message}`);
         }
